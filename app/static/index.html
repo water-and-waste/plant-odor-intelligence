@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Plant Odor Intelligence</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+  <link rel="stylesheet" href="/static/styles.css"/>
+</head>
+<body>
+<header class="brand-header">
+  <div class="title-block">
+    <div class="eyebrow">ODOR INTELLIGENCE • INTERNAL PROTOTYPE</div>
+    <h1>Plant Odor Intelligence</h1>
+    <p>Weather conditions, odor reports and source evidence for a local multiple-residential building and a California water reclamation plant.</p>
+  </div>
+</header>
+
+<nav aria-label="Dashboard sections">
+  <button data-view="now" class="active">Conditions now</button>
+  <button data-view="evidence">Weather vs. odor</button>
+  <button data-view="log">Odor log</button>
+</nav>
+
+<main>
+  <section id="now" class="view active">
+    <div class="grid-now">
+      <article class="card" id="scoreCard">
+        <div class="kicker">WEATHER COMPOSITE</div>
+        <div class="hero-row">
+          <div id="compositeValue" class="hero-value">--</div>
+          <div><div id="compositeLevel" class="badge">Loading</div><div class="muted small">out of 100</div></div>
+        </div>
+        <p id="scoreTime" class="muted small"></p>
+        <div id="contributions"></div>
+        <p id="scoreCaveat" class="callout"></p>
+      </article>
+      <article class="card map-card">
+        <div class="kicker">PLANT FOOTPRINT</div>
+        <h2>Where plant odor would travel now</h2>
+        <div id="map" role="img" aria-label="Map of the plant footprint and the local multiple-residential building"></div>
+        <p id="mapNote" class="muted small"></p>
+      </article>
+    </div>
+
+    <article class="card">
+      <div class="kicker">LAST 72 HOURS</div>
+      <h2>Composite and its contributions</h2>
+      <div id="chartComposite" class="chart"></div>
+      <div class="multiples">
+        <div><h3>Wind direction</h3><div id="chartDirection" class="chart"></div></div>
+        <div><h3>Wind speed</h3><div id="chartSpeed" class="chart"></div></div>
+        <div><h3>Humidity</h3><div id="chartHumidity" class="chart"></div></div>
+        <div><h3>Rain (reduces the score)</h3><div id="chartRain" class="chart"></div></div>
+      </div>
+      <details><summary>Show as a table</summary><div id="tableHistory" class="table-wrap"></div></details>
+    </article>
+
+    <article class="card status-card">
+      <div class="kicker">DATA CONNECTIONS</div>
+      <ul class="status-list">
+        <li><b>Local weather station</b> Live, a few miles from the site</li>
+        <li><b>Odor log</b> Read from your local file, never stored in this repo</li>
+        <li><b>California plant data</b> Used in the plant vs. weather summary; not on this dashboard yet</li>
+        <li><b>Collection system sites</b> Not mapped yet</li>
+        <li><b>Building and site map</b> Plan added; NW manhole position is an estimate</li>
+      </ul>
+    </article>
+  </section>
+
+  <section id="evidence" class="view">
+    <article class="card">
+      <div class="kicker">WHAT THE LOG SHOWS SO FAR</div>
+      <h2>Findings</h2>
+      <div id="findings" class="findings"></div>
+    </article>
+
+    <article class="card">
+      <div class="kicker">STREET AND GROUNDS OBSERVATIONS</div>
+      <h2>Which wind direction do they favor?</h2>
+      <p class="muted">Each bar ranks how strongly the wind came from that direction compared with the same clock hours on other days. 50 is typical.</p>
+      <div id="chartScan" class="chart"></div>
+      <details><summary>Show as a table</summary><div id="tableScan" class="table-wrap"></div></details>
+    </article>
+
+    <article class="card">
+      <div class="kicker">COMPOSITE VS. STAFF TIMESTAMPS</div>
+      <h2>Do logged odors fall in higher-scoring hours?</h2>
+      <p class="muted">Mean percentile against the same clock hour on other days. 50 means no difference. A p-value below 0.05 is the usual bar for a real difference; small groups rarely reach it, even when a link exists.</p>
+      <div id="tableGroups" class="table-wrap"></div>
+    </article>
+
+    <article class="card">
+      <div class="kicker">MONTH BY MONTH</div>
+      <h2>Resident reports next to weather</h2>
+      <div class="multiples two">
+        <div><h3>Resident reports filed</h3><div id="chartReports" class="chart"></div></div>
+        <div><h3>Average weather composite</h3><div id="chartMonthly" class="chart"></div></div>
+      </div>
+      <details><summary>Show as a table</summary><div id="tableMonthly" class="table-wrap"></div></details>
+    </article>
+
+    <article class="card">
+      <div class="kicker">REFERENCE ONLY</div>
+      <h2>Plant H<sub>2</sub>S odor survey</h2>
+      <p class="muted">Spot readings from a few scattered days, in ppm. These do not feed the composite or the tests above.</p>
+      <div id="tableSurvey" class="table-wrap"></div>
+    </article>
+  </section>
+
+  <section id="log" class="view">
+    <div id="logTiles" class="tiles"></div>
+    <article class="card" id="siteMapCard">
+      <div class="kicker">SITE PLAN</div>
+      <h2>Where odor was noticed</h2>
+      <p class="muted">Black lines are hand-drawn marks on the building plan. The marks have no dates, and people can only smell odor where they can walk.</p>
+      <div class="table-wrap"><img id="siteMap" class="site-map" alt="Building plan with hand-drawn marks where odor was noticed"/></div>
+    </article>
+    <article class="card">
+      <div class="kicker">SOURCE EVIDENCE</div>
+      <h2>What the wording of each entry suggests</h2>
+      <p class="muted">These labels are leads from the log's wording, not findings. Outdoor air can reach a unit through HVAC, a lateral can vent outdoors, and a street odor can come from a sewer in the street.</p>
+      <div id="classBars"></div>
+    </article>
+    <article class="card">
+      <div class="kicker">STAFF TIMESTAMPS</div>
+      <h2>Timed observations and the weather at that hour</h2>
+      <div id="tableStaff" class="table-wrap"></div>
+      <p id="dailyNote" class="muted small"></p>
+    </article>
+    <article class="card">
+      <div class="kicker">RESIDENT REPORTS</div>
+      <h2>By date filed</h2>
+      <p class="muted">These have a filing date but no odor time, so they are left out of the hourly tests. Narrative text stays in the source file.</p>
+      <div id="tableResidents" class="table-wrap"></div>
+    </article>
+    <article class="card">
+      <div class="kicker">LATERAL LEAD</div>
+      <h2>Possible vertical stacks</h2>
+      <p class="muted">Groups units that share a building (first digit) and last two digits (for example, 1-28). The plan confirms building and floor, but sharing a riser is still a guess until the plumbing drawings confirm it. Only groups with more than one unit are listed.</p>
+      <div id="tableStacks" class="table-wrap"></div>
+    </article>
+  </section>
+</main>
+
+<div id="tooltip" class="tooltip" hidden></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>

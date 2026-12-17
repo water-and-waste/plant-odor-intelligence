@@ -1,0 +1,20 @@
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.env
+.env.*
+!.env.example
+
+# Never commit the odor log or anything derived from it. It contains staff names,
+# medical details and legal matters. The app reads it from ODOR_LOG_PATH.
+data/private/
+*.xlsx
+*.xls
+
+# Decks carry log-derived results and speaker notes
+*.pptx
+*.ppt
+
+# Rebuildable weather cache
+data/cache/
